@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<!-- Made with the Bang Motion skill by Bang Tutorial (https://youtube.com/bangtutorial) - MIT - https://github.com/bangtutorial/bang-motion -->
+<head>
+<meta charset="utf-8">
+<title>Visual Product Finder — promo</title>
+<!--
+  STYLE BRIEF
+  Product + feel        : Visual Product Finder (photo -> matching store product) · effortless, precise, warm
+  Concepts              : 1) question answered by the product (CHOSEN by user) · 9) one feature demoed · 13) object relay
+  Structure fingerprint : question->answer diegetic · 7 beats · chat photo / search bar / photo button / catalog wall /
+                          lit card + 2 alternatives / code editor + sticky note / wordmark · opens on a friend's chat
+                          photo · closes on the wordmark inside viewfinder brackets
+  Palette               : brass #8a6d3b (app.css --accent) · paper #faf9f7 -> #f6f1e7 (app.css --bg, warmed) ·
+                          ink #1c1d20 (app.css --ink) · glow #f2b45a (derived: the lamp's light) ·
+                          night #1f1912 (derived: brass at 12% luminance, for the lamp-on moment)
+  Fonts                 : Fraunces (display, soft serif) + DM Mono (code/labels); store/widget UI = system UI font
+  Emphasis              : no word highlight; emphasis by words arriving one by one
+  Background            : editorial light paper, 3 drifting light pools + live grain; turns warm night when the
+                          matched lamp switches ON (visible trigger), returns when it switches off
+  Motion signature      : viewfinder brackets that snap around whatever matters
+  Object style          : flat vector + soft shadows
+  Transitions           : camera travels across one world (no section fades); object carried (photo chip flies from
+                          the phone into the store); lamp-on changes the background
+  Special moment        : photo -> 64 fingerprint dots -> rain over the 40-card catalog -> one card lights up
+  Canonical components  : typed search box, wordmark at the end (2 of max 2)
+  VO                    : Kokoro af_heart (offline), vo.m4a, lines at 0.6/5.0/8.2/12.6/18.8/23.6/28.0 s
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+:root{
+  --brass:#8a6d3b; --brass-lit:#b38c4c; --paper:#f6f1e7; --paper-2:#faf9f7; --ink:#1c1d20;
+  --glow:#f2b45a; --night:#1f1912; --muted:#7a7266; --line:#e4ddd0;
+  --ui:"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#0d0b08;overflow:hidden;font-family:"Fraunces",serif;color:var(--ink)}
+#filters{position:fixed;width:0;height:0;opacity:0;pointer-events:none}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%);overflow:hidden;
+  background:linear-gradient(170deg,var(--paper-2) 0%,var(--paper) 55%,#efe6d6 100%)}
+
+/* screen-space background: drifting light pools + grain (always moving) */
+.pool{position:absolute;border-radius:50%;pointer-events:none;filter:blur(20px)}
+#p1{width:1300px;height:1300px;left:-300px;top:-520px;background:radial-gradient(circle,rgba(242,180,90,.30),transparent 66%)}
+#p2{width:1100px;height:1100px;left:1150px;top:420px;background:radial-gradient(circle,rgba(138,109,59,.20),transparent 64%)}
+#p3{width:900px;height:900px;left:500px;top:640px;background:radial-gradient(circle,rgba(242,180,90,.16),transparent 66%)}
+#grain{position:absolute;inset:-200px;pointer-events:none;opacity:.10;mix-blend-mode:multiply;z-index:30;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>")}
+
+/* camera rig: world coordinates, origin top-left; applyCam() centers cam.x/cam.y at scale cam.s */
+#world{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0;will-change:transform}
+.abs{position:absolute}
+
+/* ---------- A: phone + chat ---------- */
+#phone{left:745px;top:70px;width:430px;height:900px;border-radius:58px;background:#16171a;
+  box-shadow:0 40px 90px rgba(60,40,15,.28),0 8px 24px rgba(60,40,15,.18);padding:16px}
+#phone .scr{position:relative;width:100%;height:100%;border-radius:44px;background:#f3efe8;overflow:hidden;font-family:var(--ui)}
+#phone .top{height:110px;background:#fff;border-bottom:1px solid #e8e2d8;display:flex;align-items:flex-end;gap:14px;padding:0 26px 16px}
+#phone .av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#d9a35b,#8a6d3b)}
+#phone .nm{font-size:24px;font-weight:600;color:#222}
+#phone .nm small{display:block;font-size:15px;font-weight:400;color:#8b857b}
+#photo{position:absolute;left:28px;top:150px;width:300px;height:330px;border-radius:22px;overflow:hidden;
+  box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.cafe{position:absolute;inset:0;background:linear-gradient(180deg,#c9b79a 0%,#b9a283 62%,#8d6f4e 62%,#7a5e40 100%)}
+.cafe .win{position:absolute;left:22px;top:40px;width:84px;height:120px;border-radius:8px;background:linear-gradient(160deg,#f7e8c9,#e9cf9f);opacity:.75}
+.cafe .plant{position:absolute;right:20px;top:150px;width:46px;height:56px;border-radius:50% 50% 8px 8px;background:#5f7a55}
+#bubble{position:absolute;left:28px;top:500px;max-width:360px;padding:18px 24px;border-radius:26px 26px 26px 8px;background:#fff;
+  font-size:30px;line-height:1.25;color:#222;box-shadow:0 4px 12px rgba(0,0,0,.08);opacity:0;white-space:nowrap}
+#seen{position:absolute;left:30px;top:600px;font-size:16px;color:#9a948a;opacity:0}
+
+/* lamps */
+.lamp{display:block;overflow:visible}
+.lamp .cord{stroke:#3b3733;stroke-width:3}
+.glow{position:absolute;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,rgba(255,226,160,.95) 0%,rgba(242,180,90,.55) 28%,rgba(242,180,90,0) 68%)}
+
+/* ---------- B/C/D: store page ---------- */
+#page{left:2620px;top:90px;width:1560px;height:2330px;background:#fff;border-radius:22px;
+  box-shadow:0 40px 100px rgba(60,40,15,.20);font-family:var(--ui);overflow:visible}
+#page .nav{position:absolute;left:0;top:0;right:0;height:96px;border-bottom:1px solid #eee7dc;display:flex;align-items:center;padding:0 48px;gap:44px}
+#page .logo{font-family:"Fraunces",serif;font-size:34px;font-weight:600;letter-spacing:-.01em}
+#page .nav span{font-size:20px;color:#6f685e}
+#search{position:absolute;left:300px;top:150px;width:960px;height:100px;border:2px solid #d9d1c3;border-radius:50px;
+  display:flex;align-items:center;padding:0 40px;gap:22px;background:#fdfbf8}
+#search svg{flex:none}
+#q{font-size:44px;color:#2a2a2a;white-space:nowrap;position:relative}
+#q .st{position:absolute;left:0;top:52%;height:4px;width:100%;background:#c0392b;transform:scaleX(0);transform-origin:0 50%}
+#nores{position:absolute;left:340px;top:272px;font-size:30px;color:#c0392b;opacity:0}
+#hero-banner{position:absolute;left:48px;top:360px;width:1464px;height:520px;border-radius:18px;
+  background:linear-gradient(120deg,#efe5d3,#e4d4b8);overflow:hidden}
+#hero-banner b{position:absolute;left:70px;top:150px;font-family:"Fraunces",serif;font-size:84px;font-weight:500;color:#3d3020;line-height:1.05}
+#hero-banner i{position:absolute;left:74px;top:350px;font-style:normal;font-size:26px;color:#6f5c40}
+#fab{position:absolute;left:1180px;top:760px;height:84px;padding:0 34px;border-radius:42px;background:var(--ink);color:#fff;
+  display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600;box-shadow:0 14px 34px rgba(0,0,0,.30);white-space:nowrap}
+#modal{position:absolute;left:900px;top:170px;width:600px;height:540px;border-radius:26px;background:#fff;
+  box-shadow:0 30px 80px rgba(0,0,0,.28);opacity:0;transform-origin:85% 95%;overflow:hidden}
+#modal .mh{height:76px;display:flex;align-items:center;padding:0 30px;font-size:26px;font-weight:600;border-bottom:1px solid #f0ebe2}
+#slot{position:absolute;left:30px;top:100px;width:260px;height:290px;border-radius:16px;border:2px dashed #d8cfbf}
+#note{position:absolute;left:316px;top:180px;font-family:"Fraunces",serif;font-style:italic;font-size:66px;color:var(--brass);
+  white-space:nowrap;clip-path:inset(0 100% 0 0)}
+#note-l{position:absolute;left:318px;top:130px;font-size:20px;color:#9a948a;opacity:0}
+#findbtn{position:absolute;left:30px;top:420px;width:540px;height:80px;border-radius:16px;background:var(--brass);color:#fff;
+  font-size:28px;font-weight:600;display:flex;align-items:center;justify-content:center}
+#chip{left:0;top:0;width:300px;height:330px;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.25);
+  transform-origin:0 0;z-index:8}
+#grid-h{position:absolute;left:48px;top:1000px;font-family:"Fraunces",serif;font-size:56px;font-weight:500}
+#grid{position:absolute;left:30px;top:1180px;width:1500px;height:1130px}
+.card{position:absolute;width:170px;height:210px;border-radius:14px;background:#fff;border:1px solid #eee6d9;
+  box-shadow:0 4px 12px rgba(60,40,15,.08);transform-origin:50% 50%}
+.card .lampbox{position:absolute;left:25px;top:8px;width:120px;height:140px}
+.card .t{position:absolute;left:14px;top:154px;font-size:14px;font-weight:600;color:#333;white-space:nowrap}
+.card .p{position:absolute;left:14px;top:176px;font-size:14px;color:#6f685e}
+.card .s{position:absolute;right:14px;top:181px;width:10px;height:10px;border-radius:50%;background:#5f9a62}
+.card.lift{z-index:12}
+.tag{position:absolute;left:50%;top:-58px;transform:translateX(-50%);padding:8px 18px;border-radius:999px;
+  font-size:20px;font-weight:600;white-space:nowrap;opacity:0}
+.tag.gold{background:var(--glow);color:#2a1d08}
+.tag.soft{background:#f3ece0;color:#5c4a2c}
+.stock{position:absolute;left:50%;bottom:-46px;transform:translateX(-50%);font-size:17px;white-space:nowrap;opacity:0;color:#f3ece0}
+.dot{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--brass);z-index:9;opacity:0}
+
+/* night: world-level, above page, below lifted cards */
+#night{left:-3000px;top:-3000px;width:12000px;height:10000px;background:var(--night);opacity:0;z-index:10;pointer-events:none}
+#spill{width:900px;height:900px;z-index:11}
+
+/* brackets: the motion signature */
+#brk{left:0;top:0;width:100px;height:100px;z-index:14;pointer-events:none;opacity:0}
+#brk i{position:absolute;width:46px;height:46px;border:6px solid var(--brass)}
+#brk i:nth-child(1){left:-14px;top:-14px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+#brk i:nth-child(2){right:-14px;top:-14px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+#brk i:nth-child(3){left:-14px;bottom:-14px;border-right:0;border-top:0;border-radius:0 0 0 10px}
+#brk i:nth-child(4){right:-14px;bottom:-14px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+
+/* ---------- F: owner's editor ---------- */
+#editor{left:300px;top:1480px;width:1320px;height:760px;border-radius:22px;background:#1c1d20;
+  box-shadow:0 40px 100px rgba(30,20,10,.35);font-family:"DM Mono",monospace;overflow:hidden}
+#editor .bar{height:56px;background:#26272b;display:flex;align-items:center;gap:10px;padding:0 22px}
+#editor .bar i{width:14px;height:14px;border-radius:50%;background:#4a4b50}
+#editor .bar span{margin-left:18px;color:#9c9a94;font-size:20px}
+#editor pre{position:absolute;left:44px;top:92px;font-family:"DM Mono",monospace;font-size:28px;line-height:1.7;color:#6e6c66}
+#codeline{position:absolute;left:44px;top:428px;font-size:31px;color:var(--glow);white-space:nowrap}
+#caret{display:inline-block;width:3px;height:34px;background:var(--glow);vertical-align:-6px;margin-left:2px}
+#sticky{left:1290px;top:1420px;width:330px;height:300px;background:#f8dca6;transform:rotate(-5deg);
+  box-shadow:0 14px 30px rgba(60,40,15,.25);padding:38px 30px;z-index:3}
+#sticky p{font-family:"Fraunces",serif;font-style:italic;font-size:54px;line-height:1.1;color:#3d2c12}
+#mini{left:1160px;top:1960px;width:360px;height:250px;border-radius:16px;background:#fff;
+  box-shadow:0 18px 40px rgba(30,20,10,.30);z-index:4;font-family:var(--ui);overflow:hidden}
+#mini .mb{height:36px;background:#f3efe8;border-bottom:1px solid #e7e0d4}
+#mini .row{position:absolute;left:22px;height:14px;border-radius:7px;background:#ece5d8}
+#minifab{position:absolute;left:150px;top:180px;height:46px;padding:0 18px;border-radius:23px;background:var(--ink);color:#fff;
+  font-size:17px;font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap;transform:scale(0)}
+
+/* ---------- G: wordmark ---------- */
+#wm{left:960px;top:2900px;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
+#wm h1{font-size:132px;font-weight:500;letter-spacing:-.02em;line-height:1}
+#wm p{margin-top:34px;font-size:64px;font-style:italic;font-weight:400;color:var(--brass)}
+.wd{display:inline-block;white-space:nowrap}
+
+#dbg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:none;gap:12px;align-items:center;
+  padding:10px 16px;border-radius:14px;background:rgba(20,18,14,.9);color:#cfc6b8;font:13px system-ui;z-index:60}
+#dbg button{background:#3a342b;color:#fff;border:0;padding:7px 14px;border-radius:8px;cursor:pointer}
+#dScrub{width:360px;accent-color:#b38c4c}
+#dClock{font-variant-numeric:tabular-nums;min-width:5.4ch;text-align:right}
+</style>
+</head>
+<body>
+<svg id="filters"><defs>
+  <!-- lamp shapes: shade uses currentColor -->
+  <symbol id="L-dome" viewBox="0 0 120 140"><line class="cord" x1="60" y1="0" x2="60" y2="44"/><rect x="52" y="42" width="16" height="12" rx="3" fill="#3b3733"/><path d="M14 104 C14 66 34 52 60 52 C86 52 106 66 106 104 Z" fill="currentColor"/><rect x="12" y="102" width="96" height="6" rx="3" fill="currentColor" opacity=".75"/><ellipse cx="60" cy="112" rx="13" ry="8" fill="#fff4d6"/></symbol>
+  <symbol id="L-cone" viewBox="0 0 120 140"><line class="cord" x1="60" y1="0" x2="60" y2="40"/><rect x="53" y="38" width="14" height="10" rx="3" fill="#3b3733"/><path d="M50 48 L70 48 L104 108 L16 108 Z" fill="currentColor"/><ellipse cx="60" cy="112" rx="12" ry="7" fill="#fff4d6"/></symbol>
+  <symbol id="L-globe" viewBox="0 0 120 140"><line class="cord" x1="60" y1="0" x2="60" y2="36"/><rect x="51" y="34" width="18" height="12" rx="3" fill="#3b3733"/><circle cx="60" cy="86" r="42" fill="currentColor"/><circle cx="46" cy="72" r="10" fill="#fff" opacity=".35"/></symbol>
+  <symbol id="L-drum" viewBox="0 0 120 140"><line class="cord" x1="60" y1="0" x2="60" y2="50"/><rect x="18" y="50" width="84" height="54" rx="6" fill="currentColor"/><rect x="18" y="58" width="84" height="4" fill="#000" opacity=".12"/><ellipse cx="60" cy="108" rx="12" ry="6" fill="#fff4d6"/></symbol>
+  <symbol id="L-bell" viewBox="0 0 120 140"><line class="cord" x1="60" y1="0" x2="60" y2="38"/><path d="M40 40 C40 36 80 36 80 40 L84 62 C100 72 108 88 108 106 L12 106 C12 88 20 72 36 62 Z" fill="currentColor"/><ellipse cx="60" cy="110" rx="12" ry="7" fill="#fff4d6"/></symbol>
+</defs></svg>
+
+<div id="stage">
+  <div class="pool" id="p1"></div><div class="pool" id="p2"></div><div class="pool" id="p3"></div>
+
+  <div id="world">
+    <!-- A: a friend's chat: the question lives in the world -->
+    <div class="abs" id="phone"><div class="scr">
+      <div class="top"><div class="av"></div><div class="nm">Maya<small>online</small></div></div>
+      <div id="photo"><div class="cafe"><i class="win"></i><i class="plant"></i></div>
+        <div class="glow" id="photoGlow" style="left:70px;top:120px;width:160px;height:160px;opacity:.55"></div>
+        <svg class="lamp" style="position:absolute;left:90px;top:0;width:120px;height:150px;color:var(--brass)"><use href="#L-dome"/></svg></div>
+      <div id="bubble"><span id="bq">where do I get this?</span></div>
+      <div id="seen">Seen 8:42 pm</div>
+    </div></div>
+
+    <!-- B/C/D: the store -->
+    <div class="abs" id="page">
+      <div class="nav"><div class="logo">Northlight Home</div><span>Lighting</span><span>Furniture</span><span>Decor</span></div>
+      <div id="search">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8b857b" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <div id="q"><span id="qt">round brass lamp thing</span><i class="st"></i></div>
+      </div>
+      <div id="nores">0 results</div>
+      <div id="hero-banner"><b>Light for<br>every room</b><i>New season collection</i></div>
+      <div id="grid-h">Pendant lights</div>
+      <div id="grid"></div>
+      <div id="modal">
+        <div class="mh">Search by photo</div>
+        <div id="slot"></div>
+        <div id="note-l">Anything to add?</div>
+        <div id="note">in black</div>
+        <div id="findbtn">Find matches</div>
+      </div>
+      <div id="fab"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 7h3l2-3h8l2 3h3v13H3z"/><circle cx="12" cy="13" r="4"/></svg>Search by photo</div>
+    </div>
+
+    <!-- the photo chip that travels from the chat into the store -->
+    <div class="abs" id="chip"><div class="cafe"><i class="win"></i><i class="plant"></i></div>
+      <svg class="lamp" style="position:absolute;left:90px;top:0;width:120px;height:150px;color:var(--brass)"><use href="#L-dome"/></svg></div>
+
+    <div class="abs" id="dots"></div>
+    <div class="abs" id="night"></div>
+    <div class="abs glow" id="spill"></div>
+
+    <!-- F: the owner's side -->
+    <div class="abs" id="editor">
+      <div class="bar"><i></i><i></i><i></i><span>theme.liquid</span></div>
+<pre>&lt;footer class="site-footer"&gt;
+  {{ 'footer.css' | asset_url }}
+  {% render 'newsletter' %}
+&lt;/footer&gt;
+
+</pre>
+      <div id="codeline"><span id="code">&lt;script src="finder.js" data-key="pk_live_7Qx"&gt;&lt;/script&gt;</span><i id="caret"></i></div>
+    </div>
+    <div class="abs" id="sticky"><p>is setup<br>hard?</p></div>
+    <div class="abs" id="mini"><div class="mb"></div>
+      <i class="row" style="top:60px;width:220px"></i><i class="row" style="top:88px;width:300px"></i><i class="row" style="top:116px;width:260px"></i>
+      <div id="minifab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M3 7h3l2-3h8l2 3h3v13H3z"/><circle cx="12" cy="13" r="4"/></svg>Search by photo</div></div>
+
+    <!-- G: wordmark -->
+    <div class="abs" id="wm"><h1 id="wmT">Visual Product Finder</h1><p id="wmP">Photo in. Product out</p></div>
+
+    <div class="abs" id="brk"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div id="grain"></div>
+</div>
+
+<audio id="vo" src="vo.m4a" preload="auto"></audio>
+<div id="dbg"><button id="dPlay">Pause</button><input id="dScrub" type="range" min="0" max="1000" value="0"><span id="dClock">0.00s</span></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const DUR=32.5;
+const tl=gsap.timeline({paused:true});
+
+/* ---------- motion blur (directional) ---------- */
+const defs=$('#filters defs'); let fc=0;
+function makeBlur(){const id='mb'+(fc++),NS='http://www.w3.org/2000/svg';
+  const f=document.createElementNS(NS,'filter');f.id=id;f.setAttribute('x','-70%');f.setAttribute('y','-70%');
+  f.setAttribute('width','240%');f.setAttribute('height','240%');
+  const g=document.createElementNS(NS,'feGaussianBlur');g.setAttribute('stdDeviation','0 0');f.appendChild(g);defs.appendChild(f);
+  return {url:`url(#${id})`,node:g};}
+function blurTween(targets,at,from,to,dur,{ease='power3.out',ax=.1,ay=1}={}){const b=makeBlur(),o={v:from};
+  tl.set(targets,{filter:b.url},at);
+  tl.to(o,{v:to,duration:dur,ease,onUpdate(){b.node.setAttribute('stdDeviation',`${(o.v*ax).toFixed(2)} ${(o.v*ay).toFixed(2)}`);}},at);
+  tl.set(targets,{filter:'none'},at+dur);}
+function splitWords(el){const ws=el.textContent.split(' ');el.textContent='';return ws.map((w,i)=>{
+  const s=document.createElement('span');s.className='wd';s.textContent=w;el.appendChild(s);
+  if(i<ws.length-1)el.appendChild(document.createTextNode(' '));return s;});}
+// typing is a pure function of timeline time (scrub/export safe): render() writes the visible slice
+const TYPERS=[];
+const typeOn=(el,at,{cps=18}={})=>{TYPERS.push({el,str:el.textContent,at,cps,last:-1});el.textContent='';};
+
+/* ---------- camera rig: world point (x,y) at screen center, zoom s ---------- */
+const cam={x:960,y:540,s:1}, rig=$('#world');
+function applyCam(){const t=tl.time();
+  const s=cam.s*(1+.012*Math.sin(t*.55));                    // breathing, a function of timeline time
+  const x=cam.x+Math.sin(t*.37)*6, y=cam.y+Math.cos(t*.29)*5;
+  rig.style.transform=`translate(${960-x*s}px,${540-y*s}px) scale(${s})`;}
+const camTo=(at,dur,x,y,s,ease='power3.inOut')=>tl.to(cam,{x,y,s,duration:dur,ease},at);
+
+/* ---------- brackets (signature): snap around a world rect ---------- */
+const brk=$('#brk');
+const snap=(at,x,y,w,h,{dur=.55,pad=18}={})=>{
+  tl.to(brk,{left:x-pad,top:y-pad,width:w+pad*2,height:h+pad*2,opacity:1,duration:dur,ease:'back.out(1.7)'},at);};
+const brkOff=(at)=>tl.to(brk,{opacity:0,duration:.25,ease:'power2.in'},at);
+
+/* ---------- catalog cards (deterministic, no random) ---------- */
+const SHAPES=['dome','cone','globe','drum','bell'];
+const COLORS=[['#1c1d20','Black'],['#8a6d3b','Brass'],['#e9e4da','Ivory'],['#4f6b55','Sage'],['#b0643a','Copper']];
+const NAMES=['Halden','Orin','Vesper','Marlow','Sable','Wren','Juniper','Barlow'];
+const HERO=19, ALT1=11, ALT2=28;
+const grid=$('#grid'), cards=[];
+for(let i=0;i<40;i++){
+  const c=i%8, r=Math.floor(i/8);
+  let shape=SHAPES[(i*2+r)%5], col=COLORS[(i*3+r)%5];
+  if(i===HERO){shape='dome';col=COLORS[0];}
+  if(i===ALT1){shape='dome';col=COLORS[1];}
+  if(i===ALT2){shape='bell';col=COLORS[0];}
+  const el=document.createElement('div');el.className='card';el.style.left=(c*190)+'px';el.style.top=(r*230)+'px';
+  const price=[89,129,149,99,179,119,159,139][(i*5)%8];
+  el.innerHTML=`<div class="glow" style="left:-15px;top:30px;width:200px;height:200px"></div>
+    <div class="lampbox"><svg class="lamp" viewBox="0 0 120 140" style="width:120px;height:140px;color:${col[0]}"><use href="#L-${shape}"/></svg></div>
+    <div class="t">${NAMES[i%8]} ${shape[0].toUpperCase()+shape.slice(1)}, ${col[1]}</div><div class="p">$${price}</div><i class="s"></i>`;
+  grid.appendChild(el);cards.push(el);}
+// world coords of a card's top-left: page(2620,90) + grid(30,1180) + cell
+const cardXY=i=>({x:2620+30+(i%8)*190, y:90+1180+Math.floor(i/8)*230});
+const add=(el,html)=>{el.insertAdjacentHTML('beforeend',html);return el.lastElementChild;};
+const tagHero=add(cards[HERO],'<div class="tag gold">Closest match</div>');
+const stHero=add(cards[HERO],'<div class="stock">In stock</div>');
+const tagA1=add(cards[ALT1],'<div class="tag soft">Similar style</div>');
+const stA1=add(cards[ALT1],'<div class="stock">Low stock</div>');
+const tagA2=add(cards[ALT2],'<div class="tag soft">Similar style</div>');
+const stA2=add(cards[ALT2],'<div class="stock">In stock</div>');
+
+/* fingerprint dots: 8x8 grid born on the photo inside the modal */
+const dotsBox=$('#dots'), dots=[];
+const SLOT={x:2620+900+30, y:90+170+100};          // modal slot top-left in world coords
+for(let i=0;i<64;i++){const d=document.createElement('div');d.className='dot';
+  d.style.left=(SLOT.x+18+(i%8)*30)+'px';d.style.top=(SLOT.y+30+Math.floor(i/8)*32)+'px';dotsBox.appendChild(d);dots.push(d);}
+
+/* ======================= TIMELINE ======================= */
+// background: pools drift, never still
+tl.to('#p1',{x:260,y:120,duration:DUR,ease:'sine.inOut'},0);
+tl.to('#p2',{x:-300,y:-160,duration:DUR,ease:'sine.inOut'},0);
+tl.fromTo('#p3',{x:0,y:0},{x:220,y:-260,duration:DUR/2,ease:'sine.inOut',yoyo:true,repeat:1,immediateRender:false},0);
+
+// initial states
+tl.set(cam,{x:939,y:401,s:2.0},0);
+tl.set('#chip',{x:789,y:236,scale:1,opacity:0},0);
+typeOn($('#bq'),1.7,{cps:16});
+
+/* A · 0.0–4.4  the question, inside a friend's chat */
+camTo(0.2,2.0,960,560,1.0,'power2.inOut');                       // pull back from the photo to the whole phone
+snap(1.0,789,236,300,330);                                        // phone(745,70)+pad16+photo(28,150)
+tl.to('#bubble',{opacity:1,duration:.3},1.6);
+tl.to('#seen',{opacity:1,duration:.4},3.0);
+camTo(2.9,1.4,940,520,1.6,'sine.inOut');                          // push in on the question
+brkOff(3.9);
+
+/* B · 4.4–7.3  typing never finds it */
+camTo(4.3,1.0,3400,330,1.15);                                     // travel across the world to the store
+typeOn($('#qt'),5.0,{cps:14});
+camTo(5.2,1.4,3280,300,1.45,'sine.inOut');                        // lean in while typing
+tl.to('#q .st',{scaleX:1,duration:.45,ease:'power2.inOut'},6.8);
+tl.to('#nores',{opacity:1,duration:.3},6.95);
+
+/* C · 7.3–10.8  so just show the store */
+camTo(7.2,1.1,3700,640,1.12);
+// the chat photo, carried across the world into the store's button
+tl.set('#chip',{opacity:1},7.15);
+tl.to('#chip',{x:3830,y:780,scale:.35,rotation:-6,duration:1.1,ease:'power3.inOut'},7.3);
+tl.to('#fab',{scale:1.12,duration:.16,yoyo:true,repeat:1,ease:'power1.inOut'},8.35);
+tl.set('#chip',{opacity:0},8.42);
+tl.fromTo('#modal',{opacity:0,scale:.2},{opacity:1,scale:1,duration:.7,ease:'back.out(1.4)',immediateRender:false},8.45);
+tl.set('#chip',{x:SLOT.x,y:SLOT.y,scale:260/300,rotation:0},8.5);
+tl.to('#chip',{opacity:1,duration:.35},8.9);
+tl.to('#note-l',{opacity:1,duration:.3},9.3);
+tl.to('#note',{clipPath:'inset(0 0% 0 0)',duration:.9,ease:'power1.inOut'},9.5);   // hand-written
+camTo(8.5,1.6,3740,560,1.32,'sine.inOut');
+
+/* D · 10.8–18.3  the answer: the catalog finds it (special moment) */
+tl.to('#findbtn',{scale:.94,duration:.12,yoyo:true,repeat:1},10.5);
+// photo dissolves into its fingerprint
+tl.to(dots,{opacity:1,duration:.25,stagger:{each:.006,from:'center'}},10.7);
+tl.to('#chip',{opacity:0,duration:.35},10.85);
+tl.to('#modal',{opacity:0,scale:.9,duration:.4,ease:'power2.in'},11.0);
+camTo(11.0,1.5,3400,1860,.9);                                     // scroll down to the catalog wall
+dots.forEach((d,i)=>{const k=(i*7+3)%40, p=cardXY(k);
+  tl.to(d,{left:p.x+80+((i*13)%30)-15,top:p.y+95+((i*17)%30)-15,duration:1.3,ease:'power3.inOut'},11.1+(i%16)*.03);});
+tl.to(cards,{borderColor:'#c9a56a',duration:.2,stagger:{each:.02,from:'edges'}},12.4);
+tl.to(cards,{borderColor:'#eee6d9',duration:.3},13.2);
+// brackets scan candidates, then lock on the match
+const cs=(i,at)=>{const p=cardXY(i);snap(at,p.x,p.y,170,210,{dur:.35,pad:12});};
+cs(4,13.1); cs(26,13.5); cs(ALT1,13.9); cs(HERO,14.4);
+// all dots converge on the match
+dots.forEach((d,i)=>{const p=cardXY(HERO);
+  tl.to(d,{left:p.x+79,top:p.y+60,opacity:0,duration:.7,ease:'power3.in'},14.5+(i%8)*.02);});
+tl.to(cards.filter((_,i)=>i!==HERO),{opacity:.32,duration:.6},14.9);
+tl.set(cards[HERO],{zIndex:12},15.0);
+tl.to(cards[HERO],{scale:1.55,y:-20,boxShadow:'0 30px 60px rgba(0,0,0,.35)',duration:.8,ease:'power3.out'},15.0);
+brkOff(15.0);
+camTo(15.0,1.3,cardXY(HERO).x+85,cardXY(HERO).y+90,1.65,'power3.inOut');
+// the lamp switches on -> the room goes night (visible trigger)
+const hp=cardXY(HERO);
+tl.set('#spill',{left:hp.x+85-450,top:hp.y+70-450},0);
+tl.to($('.glow',cards[HERO]),{opacity:1,duration:.25,ease:'power4.out'},16.0);
+tl.to('#spill',{opacity:.55,duration:.5},16.0);
+tl.to('#night',{opacity:.86,duration:.7,ease:'power2.out'},16.05);
+tl.to(tagHero,{opacity:1,y:-6,duration:.45,ease:'back.out(2)'},16.5);
+tl.to(stHero,{opacity:1,duration:.4},16.8);
+
+/* E · 18.3–22.0  or the closest thing it sells */
+const lift=(i,at,dx,dy)=>{tl.set(cards[i],{zIndex:12},at);
+  tl.to(cards[i],{opacity:1,x:dx,y:dy,scale:1.3,boxShadow:'0 24px 50px rgba(0,0,0,.35)',duration:.9,ease:'power3.out'},at);};
+lift(ALT1,18.4,cardXY(HERO).x-cardXY(ALT1).x-300,cardXY(HERO).y-cardXY(ALT1).y);
+lift(ALT2,18.6,cardXY(HERO).x-cardXY(ALT2).x+300,cardXY(HERO).y-cardXY(ALT2).y-20);
+camTo(18.3,1.2,hp.x+85,hp.y+110,1.18,'power2.inOut');
+tl.to([tagA1,tagA2],{opacity:1,y:-6,duration:.4,ease:'back.out(2)',stagger:.15},19.3);
+tl.to([stA1,stA2],{opacity:1,duration:.35,stagger:.15},19.6);
+
+/* F · 22.0–26.6  one line of code, any store */
+tl.to($('.glow',cards[HERO]),{opacity:0,duration:.2},22.0);                  // lamp off ->
+tl.to('#spill',{opacity:0,duration:.3},22.0);
+tl.to('#night',{opacity:0,duration:.6,ease:'power2.inOut'},22.1);           // -> the room comes back
+camTo(22.2,1.2,1150,1700,1.15);
+typeOn($('#code'),23.7,{cps:30});
+tl.fromTo('#caret',{opacity:1},{opacity:0,duration:.35,repeat:9,yoyo:true,ease:'steps(1)',immediateRender:false},23.4);
+camTo(23.6,2.0,1000,1900,1.2,'sine.inOut');
+tl.to('#minifab',{scale:1,duration:.5,ease:'back.out(2.2)'},25.5);
+snap(25.6,1160+150,1960+180,190,46,{pad:12});
+
+/* G · 26.6–32.5  the answer, named */
+brkOff(26.5);
+camTo(26.6,1.3,960,2890,1.0);
+const wmW=splitWords($('#wmT')), wpW=splitWords($('#wmP'));
+tl.fromTo(wmW,{opacity:0,yPercent:50},{opacity:1,yPercent:0,duration:.9,ease:'power4.out',stagger:.14,immediateRender:false},27.5);
+blurTween('#wmT',27.5,26,0,1.0);
+snap(28.3,960-700,2900-130,1400,150,{pad:30});
+tl.fromTo(wpW,{opacity:0,yPercent:40},{opacity:1,yPercent:0,duration:.7,ease:'power4.out',stagger:.18,immediateRender:false},29.3);
+camTo(29.5,3.0,960,2920,1.06,'sine.inOut');
+tl.to({},{duration:.01},DUR);
+
+/* initial hidden states written as timeline sets (scrub-safe) */
+tl.set(['#bubble','#seen','#nores','#note-l'],{opacity:0},0);
+tl.set('#note',{clipPath:'inset(0 100% 0 0)'},0);
+
+/* ---------- grain + render ---------- */
+const grain=$('#grain');
+function render(){applyCam();const t=tl.time(),k=Math.floor(t*12);
+  for(const ty of TYPERS){const n=Math.max(0,Math.min(ty.str.length,Math.round((t-ty.at)*ty.cps)));
+    if(n!==ty.last){ty.el.textContent=ty.str.slice(0,n);ty.last=n;}}
+  grain.style.transform=`translate(${(k*37)%200-100}px,${(k*53)%200-100}px)`;}
+gsap.ticker.add(render);
+
+/* ---------- stage fit ---------- */
+const stage=$('#stage');
+const fit=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;};
+addEventListener('resize',fit);fit();
+
+/* ---------- playback: autoplay + loop, no player; audio follows the timeline ---------- */
+const q=new URLSearchParams(location.search), vo=$('#vo'); let audioOn=false;
+function start(){tl.play(0);vo.currentTime=0;vo.play().then(()=>audioOn=true).catch(()=>{});}
+tl.eventCallback('onComplete',()=>start());
+gsap.ticker.add(()=>{if(!audioOn||tl.paused())return;if(Math.abs(vo.currentTime-tl.time())>.12)vo.currentTime=tl.time();});
+window.OPENER={W:1920,H:1080,DURATION:DUR,tl,ready:false,
+  seek(t){tl.pause(t,false);if(gsap.ticker.tick)gsap.ticker.tick();render();},play:start};
+window.OPENER.seekFrame=t=>{window.OPENER.seek(t);return Promise.resolve();};
+addEventListener('keydown',e=>{if(/^[rR]$/.test(e.key))start();
+  if(e.code==='Space'){e.preventDefault();if(tl.paused()){tl.play();vo.play().catch(()=>{});}else{tl.pause();vo.pause();}}});
+if(q.has('debug')){const dbg=$('#dbg');dbg.style.display='flex';const sc=$('#dScrub'),ck=$('#dClock');let drag=false;
+  gsap.ticker.add(()=>{if(!drag)sc.value=String(tl.time()/DUR*1000);ck.textContent=tl.time().toFixed(2)+'s';$('#dPlay').textContent=tl.paused()?'Play':'Pause';});
+  sc.addEventListener('pointerdown',()=>{drag=true;tl.pause();vo.pause();});addEventListener('pointerup',()=>drag=false);
+  sc.addEventListener('input',()=>{tl.time(sc.value/1000*DUR);render();});
+  $('#dPlay').onclick=()=>{if(tl.paused()){tl.play();vo.play().catch(()=>{});}else{tl.pause();vo.pause();}};}
+document.fonts.ready.then(()=>{tl.time(0);render();window.OPENER.ready=true;if(q.has('clean'))return;
+  // with sound: try to start together; if the browser blocks audio, hold frame 0 until the first gesture
+  vo.play().then(()=>{audioOn=true;vo.currentTime=0;tl.play(0);}).catch(()=>{
+    const go=()=>{removeEventListener('pointerdown',go);removeEventListener('keydown',go);start();};
+    addEventListener('pointerdown',go);addEventListener('keydown',go);});});
+</script>
+</body>
+</html>

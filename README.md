@@ -15,6 +15,13 @@ embeds it, retrieves candidates from Postgres + pgvector, optionally reranks wit
 vision LLM, and renders ranked match cards with reasons. Runs fully offline in **mock
 mode** (no API keys required).
 
+## Watch the 30-second promo
+
+[![Promo preview](promo/preview.gif)](promo/visual-product-finder-promo.mp4)
+
+**[▶ Watch the promo with voiceover (MP4)](promo/visual-product-finder-promo.mp4)**. The
+same video runs live in a browser: open [`promo/index.html`](promo/index.html) locally.
+
 ## Quickstart (mock mode)
 
 Prereqs: Docker Desktop running, [`uv`](https://docs.astral.sh/uv/) installed.
