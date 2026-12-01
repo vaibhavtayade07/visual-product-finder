@@ -17,10 +17,9 @@ mode** (no API keys required).
 
 ## Watch the 30-second promo
 
-[![Promo preview](promo/preview.gif)](promo/visual-product-finder-promo.mp4)
+https://github.com/user-attachments/assets/e6b2abe4-d36b-4379-a9fb-23dfb37abda8
 
-**[▶ Watch the promo with voiceover (MP4)](promo/visual-product-finder-promo.mp4)**. The
-same video runs live in a browser: open [`promo/index.html`](promo/index.html) locally.
+The same video runs live in a browser: open [`promo/index.html`](promo/index.html) locally.
 
 ## Quickstart (mock mode)
 
